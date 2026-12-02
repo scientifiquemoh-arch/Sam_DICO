@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1220">
+<title>SAMDICO</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f4f7fb;color:#111827}
+button,input,select{font:inherit}button{cursor:pointer}.app{max-width:900px;margin:auto;min-height:100vh;background:#fff}
+header{background:linear-gradient(135deg,#08101f,#1769d2);color:#fff;padding:22px 18px 14px;position:sticky;top:0;z-index:10}
+.logo{font-size:29px;font-weight:900}.tag{font-size:12px;opacity:.8;margin-top:3px}
+nav{display:flex;gap:7px;margin-top:17px;overflow:auto}nav button{border:0;background:#ffffff20;color:#fff;padding:10px 14px;border-radius:999px;white-space:nowrap}nav button.on{background:#fff;color:#0b1220;font-weight:800}
+main{padding:18px}.page{display:none}.page.on{display:block}h1{font-size:25px;margin:0 0 5px}.muted{color:#64748b;font-size:14px}
+.langs{display:grid;grid-template-columns:1fr 46px 1fr;gap:8px;margin-top:15px}select{border:1px solid #d7dfeb;border-radius:12px;padding:13px;background:#fff}
+.swap{border:0;background:#0b1220;color:#fff;border-radius:12px;font-size:20px}
+.search{display:flex;gap:8px;margin-top:10px}.search input,.chatbar input{min-width:0;flex:1;border:1px solid #d7dfeb;border-radius:12px;padding:14px;outline:0}.primary{border:0;background:#1769d2;color:#fff;border-radius:12px;padding:0 17px;font-weight:800}
+.card{margin-top:14px;border:1px solid #e4e8ef;border-radius:18px;padding:17px;background:#fff;box-shadow:0 7px 25px #0b12200b}.word{font-size:30px;font-weight:900}.translation{font-size:21px;font-weight:800;color:#1769d2;margin-top:8px}.example{margin-top:14px;background:#f2f7ff;border-left:4px solid #1769d2;padding:12px;border-radius:8px}.actions{display:flex;gap:8px;margin-top:13px}.small{border:0;background:#0b1220;color:#fff;border-radius:10px;padding:9px 12px}.result{padding:13px;border:1px solid #e6eaf0;border-radius:13px;margin-top:9px}.result b{font-size:17px}
+.chat{min-height:55vh;display:flex;flex-direction:column;gap:10px;padding:8px 0 70px}.msg{max-width:86%;padding:12px 14px;border-radius:17px;line-height:1.45;white-space:pre-wrap}.me{align-self:flex-end;background:#0b1220;color:#fff}.sam{align-self:flex-start;background:#eef2f7}.chatbar{position:sticky;bottom:0;background:#fff;border-top:1px solid #e7ebf1;padding:10px;display:flex;gap:7px}.chatbar button{width:48px;border-radius:12px;border:1px solid #d7dfeb;background:#fff}.chatbar .send{background:#1769d2;color:#fff;border:0}
+.quick{display:flex;gap:7px;overflow:auto;margin:10px 0}.quick button{border:1px solid #d7dfeb;background:#fff;border-radius:999px;padding:8px 11px;white-space:nowrap}
+@media(max-width:600px){main{padding:14px}.langs{grid-template-columns:1fr 42px 1fr}}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="logo">SAMDICO</div><div class="tag">Dictionnaire • Traduction • Conversation • Apprentissage</div>
+<nav><button class="on" onclick="page('dict',this)">📖 Dictionnaire</button><button onclick="page('chat',this)">💬 SAMDICO</button><button onclick="page('fav',this)">★ Favoris</button></nav></header>
+<main>
+<section id="dict" class="page on"><h1>Dictionnaire multilingue</h1><div class="muted">Choisis une langue, recherche un mot et inverse le sens avec ⇄.</div>
+<div class="langs"><select id="a"></select><button class="swap" onclick="swap()">⇄</button><select id="b"></select></div>
+<div class="search"><input id="q" placeholder="Rechercher un mot..." onkeydown="if(event.key==='Enter')findWord()"><button class="primary" onclick="findWord()">Rechercher</button></div><div id="out"></div></section>
+<section id="chat" class="page"><h1>Parler avec SAMDICO</h1><div class="muted">Demande une traduction, une définition ou pratique une langue.</div>
+<div class="quick"><button onclick="quick('Comment dit-on bonjour en anglais ?')">Bonjour → anglais</button><button onclick="quick('Comment dit-on merci en bambara ?')">Merci → bambara</button><button onclick="quick('Parle-moi en anglais.')">Pratiquer anglais</button></div>
+<div id="messages" class="chat"><div class="msg sam">Bonjour 👋 Je suis SAMDICO. Demande-moi un mot, une traduction ou une phrase.</div></div>
+<div class="chatbar"><button onclick="voice()">🎙️</button><input id="chatq" placeholder="Écris à SAMDICO..." onkeydown="if(event.key==='Enter')send()"><button class="send" onclick="send()">➤</button></div></section>
+<section id="fav" class="page"><h1>Mes favoris</h1><div class="muted">Les favoris sont conservés sur cet appareil.</div><div id="favs"></div></section>
+</main></div>
+<script>
+const D={
+"Français":{"Anglais":{"bonjour":["Hello","Hello! How are you?"],"merci":["Thank you","Thank you very much."],"amour":["Love","Love is important."],"eau":["Water","I need some water."],"maison":["House","This is my house."],"ami":["Friend","He is my friend."],"étudiant":["Student","I am a medical student."],"médecin":["Doctor","The doctor is here."],"famille":["Family","My family is here."],"oui":["Yes","Yes, I understand."],"non":["No","No, thank you."],"comment vas-tu ?":["How are you?","How are you today?"],"je t'aime":["I love you","I love you very much."]},"Bambara":{"bonjour":["Aw ni ce","Aw ni ce!"],"merci":["Aw ni ce","Aw ni ce kosɛbɛ."],"amour":["Kanuyá","Kanuyá bɛ dunya la."],"eau":["Ji","Ji ka di."],"maison":["So","N bɛ so la."],"ami":["Terɛ","A terɛ ye."],"oui":["Ɔwɔ","Ɔwɔ, n b'a faamu."]},"Arabe":{"bonjour":["مرحبا","مرحبا!"],"merci":["شكرا","شكرا جزيلا."],"amour":["حب","الحب جميل."],"eau":["ماء","أريد ماء."]},"Espagnol":{"bonjour":["Hola","¡Hola!"],"merci":["Gracias","Muchas gracias."],"amour":["Amor","El amor es importante."],"eau":["Agua","Necesito agua."]},"Portugais":{"bonjour":["Olá","Olá!"],"merci":["Obrigado / Obrigada","Muito obrigado."],"amour":["Amor","O amor é importante."]},"Allemand":{"bonjour":["Hallo","Hallo!"],"merci":["Danke","Vielen Dank."]},"Italien":{"bonjour":["Ciao","Ciao!"],"merci":["Grazie","Grazie mille."]}},
+"Anglais":{"Français":{"hello":["Bonjour","Bonjour !"],"thank you":["Merci","Merci beaucoup."],"love":["Amour","L'amour est important."],"water":["Eau","J'ai besoin d'eau."],"house":["Maison","C'est ma maison."],"student":["Étudiant","Je suis étudiant en médecine."]}},
+"Bambara":{"Français":{"aw ni ce":["Bonjour","Bonjour !"],"ji":["Eau","L'eau est bonne."],"so":["Maison","Je suis à la maison."],"terɛ":["Ami","C'est mon ami."],"ɔwɔ":["Oui","Oui, j'ai compris."]}}
+};
+const langs=["Français","Anglais","Bambara","Arabe","Espagnol","Portugais","Allemand","Italien","Fulfulde","Soninké","Songhaï","Tamasheq","Malinké","Wolof","Chinois","Japonais","Russe","Turc"];
+const A=document.getElementById('a'),B=document.getElementById('b'); for(const l of langs){A.add(new Option(l,l));B.add(new Option(l,l));} A.value="Français";B.value="Anglais";
+function norm(s){return s.toLowerCase().trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"")}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",""":"&quot;","'":"&#39;"}[c]))}
+function page(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.remove('on'));document.getElementById(id).classList.add('on');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));btn.classList.add('on');if(id==='fav')renderFav()}
+function swap(){let x=A.value;A.value=B.value;B.value=x;findWord()}
+function findWord(){let q=document.getElementById('q').value.trim(),box=document.getElementById('out');if(!q){box.innerHTML="";return}let db=D[A.value]?.[B.value]||{},hit=Object.entries(db).find(([k])=>norm(k)===norm(q));
+if(hit){box.innerHTML=`<div class="card"><div class="word">${esc(hit[0])}</div><div class="muted">${A.value} → ${B.value}</div><div class="translation">${esc(hit[1][0])}</div><div class="example"><b>Exemple :</b> ${esc(hit[1][1])}</div><div class="actions"><button class="small" onclick="saveFav('${encodeURIComponent(hit[0])}','${encodeURIComponent(hit[1][0])}')">★ Favori</button><button class="small" onclick="speak('${encodeURIComponent(hit[1][0])}')">🔊 Écouter</button></div></div>`}
+else{let r=Object.entries(db).filter(([k,v])=>norm(k).includes(norm(q))||norm(v[0]).includes(norm(q))).slice(0,10);box.innerHTML=r.length?`<div class="card"><b>Résultats proches</b>${r.map(([k,v])=>`<div class="result" onclick="document.getElementById('q').value='${k.replaceAll("'","\\'")}';findWord()"><b>${esc(k)}</b> → ${esc(v[0])}</div>`).join("")}</div>`:`<div class="card"><b>Mot absent de la base locale</b><div class="muted" style="margin-top:6px">Cette entrée n'est pas encore enregistrée dans le dictionnaire local.</div></div>`}}
+function saveFav(w,t){let f=JSON.parse(localStorage.getItem("sd_fav")||"[]");w=decodeURIComponent(w);t=decodeURIComponent(t);if(!f.some(x=>x.w===w&&x.t===t)){f.push({w,t,a:A.value,b:B.value});localStorage.setItem("sd_fav",JSON.stringify(f));alert("Ajouté aux favoris ⭐")}}
+function renderFav(){let f=JSON.parse(localStorage.getItem("sd_fav")||"[]");document.getElementById("favs").innerHTML=f.length?f.map(x=>`<div class="result"><b>${esc(x.w)}</b> → ${esc(x.t)}<div class="muted">${x.a} → ${x.b}</div></div>`).join(""):"<div class='card'>Aucun favori.</div>"}
+function add(text,cls){let d=document.createElement("div");d.className="msg "+cls;d.textContent=text;let m=document.getElementById("messages");m.appendChild(d);d.scrollIntoView({behavior:"smooth"})}
+function answer(q){let s=norm(q);if(s.includes("bonjour")){if(s.includes("bambara"))return "En bambara, « bonjour » se dit « Aw ni ce ».";if(s.includes("anglais"))return "En anglais, « bonjour » se dit « Hello ».";if(s.includes("arabe"))return "En arabe, « bonjour » se dit « مرحبا »."}if(s.includes("merci")&&s.includes("bambara"))return "En bambara, « merci » se dit « Aw ni ce ».";if(s.includes("merci")&&s.includes("anglais"))return "En anglais, « merci » se dit « Thank you ».";if(s.includes("je suis etudiant")&&s.includes("anglais"))return "En anglais : « I am a student. »";if(s.includes("comment vas-tu"))return "Je vais bien 😊. Tu peux aussi me demander une traduction.";if(s.includes("parle-moi en anglais")||s.includes("parle moi en anglais"))return "Hello! I'm SAMDICO. Let's practice English together. What did you study today?";if(s.includes("traduis")||s.includes("traduire"))return "Oui. Donne-moi la phrase et précise la langue cible, par exemple : « Traduis en anglais : je suis étudiant. »";return "Je suis SAMDICO. Je peux rechercher dans ma base locale et répondre aux demandes de traduction que ma base connaît. Pour une conversation libre comparable à une IA comme ChatGPT, il faudra ensuite connecter SAMDICO à un service d'IA."}
+function send(){let i=document.getElementById("chatq"),q=i.value.trim();if(!q)return;i.value="";add(q,"me");setTimeout(()=>add(answer(q),"sam"),250)}
+function quick(q){document.getElementById("chatq").value=q;send()}
+function speak(t){speechSynthesis.speak(new SpeechSynthesisUtterance(decodeURIComponent(t)))}
+function voice(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){alert("La reconnaissance vocale n'est pas disponible ici.");return}let r=new R();r.lang="fr-FR";r.start();r.onresult=e=>{document.getElementById("chatq").value=e.results[0][0].transcript;send()}}
+</script>
+</body></html>
